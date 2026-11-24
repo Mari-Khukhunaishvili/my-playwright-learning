@@ -15,7 +15,7 @@ A sample Playwright test file demonstrating how tests are written and executed.
 
 ☑️ You will edit or replace this
 
-## gitignore
+## .gitignore
 Specifies files and folders that Git should ignore (like node_modules).
 
 ☑️ You may edit
@@ -38,7 +38,7 @@ devDependencies:
 Meaning: 
 These are development tools.
 
-@Playwright/test - used for writing and running tests
+@playwright/test - used for writing and running tests
 
 @types/node - helps TypeScript understand Node.js environment
 
@@ -46,3 +46,28 @@ These are development tools.
 Configures Playwright settings like browsers, timeouts, and base URL.
 
 ☑️ You edit this when setting up the framework
+
+## playwright-report/
+The HTML report from the last test run. Created automatically.
+
+☑️ Do not edit
+
+## test-results/
+Screenshots, videos and traces from failed tests. Created automatically.
+
+☑️ Do not edit
+
+## README.md
+My project description: the plan and test cases for my SauceDemo final project. GitHub shows it on the repo's main page.
+
+☑️ You may edit
+
+## test-data.ts
+My TypeScript practice file: sample login data and a helper function. Not used by real tests yet.
+
+☑️ You may edit
+
+## playground.ts
+My scratch file for Week 2 TypeScript exercises (types, type errors, test data). Not a real test.
+
+☑️ You may edit
