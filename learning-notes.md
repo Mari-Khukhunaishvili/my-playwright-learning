@@ -71,3 +71,11 @@ My TypeScript practice file: sample login data and a helper function. Not used b
 My scratch file for Week 2 TypeScript exercises (types, type errors, test data). Not a real test.
 
 ☑️ You may edit
+
+# Week 3 – Locators
+
+## getByTestId and testIdAttribute
+- `testIdAttribute: 'data-test'` in playwright.config.ts tells Playwright
+  where test ids live on SauceDemo.
+- So `getByTestId('login-button')` = CSS `[data-test="login-button"]`.
+- Prefer getByTestId in real tests (shorter, cleaner).
