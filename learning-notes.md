@@ -79,3 +79,9 @@ My scratch file for Week 2 TypeScript exercises (types, type errors, test data).
   where test ids live on SauceDemo.
 - So `getByTestId('login-button')` = CSS `[data-test="login-button"]`.
 - Prefer getByTestId in real tests (shorter, cleaner).
+
+## Nested test.describe and beforeEach
+- describe = a group (like a folder); describes can be nested.
+- A beforeEach runs only for tests inside its own describe.
+- Use separate groups when tests need different starting points
+  (e.g. logged out vs logged in).
