@@ -1,4 +1,4 @@
-// SauceDemo test suite – Week 3 hands-on
+// SauceDemo test suite – Weeks 3–4
 // Two groups: login page tests (logged out) and authenticated user flow (logged in)
 import { test, expect } from '@playwright/test';
 
@@ -112,6 +112,11 @@ test.describe('SauceDemo', () => {
       await page.getByTestId('username').fill('standard_user');
       await page.getByTestId('password').fill('secret_sauce');
       await page.getByRole('button', { name: 'Login' }).click();
+
+      await expect(
+        page,
+        'Login in beforeEach should land on the inventory page'
+      ).toHaveURL(/inventory/);
     });
 
     test('add product to cart shows badge 1', async ({ page }) => {
@@ -192,7 +197,7 @@ test.describe('SauceDemo', () => {
       ).toBeVisible();
     });
 
-    test('Bonus - cart badge updates correctly when adding and removing multiple products', async ({ page }) => {
+    test('cart badge updates correctly when adding and removing multiple products', async ({ page }) => {
       const cartBadge = page.getByTestId('shopping-cart-badge');
 
       // Act: add 3 different products
@@ -216,7 +221,7 @@ test.describe('SauceDemo', () => {
       ).toHaveText('2');
     });
 
-    test('Sorting - price low to high puts cheapest product first', async ({ page }) => {
+    test('sorting price low to high puts cheapest product first', async ({ page }) => {
       const firstProductName = page.getByTestId('inventory-item-name').first();
 
       // Step 1: check the first product before sorting
@@ -235,7 +240,7 @@ test.describe('SauceDemo', () => {
       ).toHaveText('Sauce Labs Onesie');
     });
 
-    test('Cart persistence after page refresh', async ({ page }) => {
+    test('cart persists after page refresh', async ({ page }) => {
       const cartBadge = page.getByTestId('shopping-cart-badge');
 
       // Act: add product to cart
