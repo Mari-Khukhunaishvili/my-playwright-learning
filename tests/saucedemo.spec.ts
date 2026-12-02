@@ -1,4 +1,4 @@
-// SauceDemo test suite – Weeks 3–4
+// SauceDemo test suite – final project (Track A)
 // Two groups: login page tests (logged out) and authenticated user flow (logged in)
 import { test, expect } from '@playwright/test';
 
@@ -62,6 +62,10 @@ test.describe('SauceDemo', () => {
       ).toHaveText(
         'Epic sadface: Sorry, this user has been locked out.'
       );
+      await expect(
+        page,
+        'Locked out user should stay on the login page'
+      ).not.toHaveURL(/inventory/);
     });
 
     test('empty form shows username required error', async ({ page }) => {
@@ -219,6 +223,68 @@ test.describe('SauceDemo', () => {
         cartBadge,
         'Cart badge should show 2 items after removing one product from cart'
       ).toHaveText('2');
+    });
+
+    test('cart updates correctly when adding two products and removing one', async ({ page }) => {
+      const cartBadge = page.getByTestId('shopping-cart-badge');
+
+      // Act: add 2 different products
+      await page.getByTestId('add-to-cart-sauce-labs-backpack').click();
+      await page.getByTestId('add-to-cart-sauce-labs-bike-light').click();
+
+      // Assert: badge shows 2
+      await expect(
+        cartBadge,
+        'Cart badge should show 2 items after adding 2 products to cart'
+      ).toHaveText('2');
+
+      // Act: remove 1 product
+      await page.getByTestId('remove-sauce-labs-bike-light').click();
+
+      // Assert: badge shows 1
+      await expect(
+        cartBadge,
+        'Cart badge should show 1 item after removing one product from cart'
+      ).toHaveText('1');
+
+      // Act: open the cart page
+      await page.getByTestId('shopping-cart-link').click();
+
+      // Assert: cart lists only the remaining product
+      await expect(
+        page.getByTestId('inventory-item-name'),
+        'Cart should list only Backpack after removing Bike Light'
+      ).toHaveText(['Sauce Labs Backpack']);
+    });
+
+    test('user can complete checkout and see success message', async ({ page }) => {
+      // Act: add a product and open the cart
+      await page.getByTestId('add-to-cart-sauce-labs-backpack').click();
+      await page.getByTestId('shopping-cart-link').click();
+
+      // Act: start checkout
+      await page.getByRole('button', { name: 'Checkout' }).click();
+
+      // Act: fill in checkout information
+      await page.getByTestId('firstName').fill('Test');
+      await page.getByTestId('lastName').fill('User');
+      await page.getByTestId('postalCode').fill('12345');
+      await page.getByRole('button', { name: 'Continue' }).click();
+
+      // Assert: checkout overview page is shown
+      await expect(
+        page,
+        'Continue should open the checkout overview page'
+      ).toHaveURL(/checkout-step-two/);
+
+      // Act: finish the order
+      await page.getByRole('button', { name: 'Finish' }).click();
+
+      // Assert: success message is shown
+      await expect(
+        page.getByTestId('complete-header'),
+        'Success message should appear after finishing the order'
+      ).toHaveText('Thank you for your order!');
     });
 
     test('sorting price low to high puts cheapest product first', async ({ page }) => {
