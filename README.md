@@ -36,39 +36,32 @@ This project contains end-to-end automated tests using Playwright for the SauceD
 - User navigates to the login page
 - User clicks the login button without entering any credentials
 - Expected result:
-  - Error message is displayed indicating missing username and password
+  - Error message contains: "Username is required"
 
 ---
 
-### 4. Add Two Products to Cart
+### 4. Add Two Products and Remove One
 - User logs in with valid credentials
 - User adds two different products to the cart
+- User removes one product
 - Expected result:
-  - Cart badge displays count `2`
-  - Selected products are added successfully
+  - After adding: cart badge displays count `2`
+  - After removing: cart badge updates to `1`
+  - Cart page lists only the remaining product
 
 ---
 
-### 5. Remove One Product from Cart
+### 5. Complete Checkout Flow (End-to-End)
 - User logs in with valid credentials
-- User adds two products to the cart
-- User removes one product from the cart
-- Expected result:
-  - Cart badge updates to `1`
-  - Removed product is no longer in the cart
-
----
-
-### 6. Complete Checkout Flow (End-to-End)
-- User logs in with valid credentials
-- User adds products to the cart
+- User adds a product to the cart
 - User navigates to the cart page
 - User clicks "Checkout"
 - User fills in checkout information:
   - First Name
   - Last Name
   - Zip Code
-- User completes the purchase
+- User clicks "Continue" and sees the checkout overview page
+- User clicks "Finish"
 - Expected result:
   - Order is completed successfully
   - Success message is displayed:
@@ -76,10 +69,24 @@ This project contains end-to-end automated tests using Playwright for the SauceD
 
 ---
 
-### 7. Product Sorting Validation
+### 6. Product Sorting Validation
 - User logs in with valid credentials
 - User opens the product sorting dropdown
 - User selects "Price (low to high)"
 - Expected result:
-  - Product order changes accordingly
-  - Products are sorted from lowest to highest price
+  - Before sorting, "Sauce Labs Backpack" is shown first
+  - After sorting, the cheapest product ("Sauce Labs Onesie") is shown first
+
+---
+
+## Additional Tests (already implemented)
+
+- Wrong password shows "Username and password do not match" error
+- Missing password shows "Password is required" error
+- Missing username shows "Username is required" error
+- Adding one product shows cart badge `1`
+- Removing the only product hides the cart badge
+- Rapid add/remove cycles keep the cart badge correct
+- A product can be added only once (button switches to "Remove")
+- Adding 3 products and removing 1 updates the cart badge from `3` to `2`
+- Cart badge stays after page refresh
