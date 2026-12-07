@@ -1,9 +1,12 @@
-# Final Project Plan — SauceDemo (Track A)
+# Final Project — SauceDemo Playwright Test Suite (Track A)
 
 ## Target Application
 SauceDemo: https://www.saucedemo.com
 
-This project contains end-to-end automated tests using Playwright for the SauceDemo application. The tests cover authentication, cart functionality, and checkout flow.
+This project contains end-to-end automated tests using Playwright for the SauceDemo application. The tests cover authentication, cart functionality, checkout flow, and product sorting. They use the Page Object Model (POM).
+
+## Covered User Journey
+Login → product selection → cart → checkout (plus product sorting)
 
 ---
 
@@ -60,7 +63,7 @@ This project contains end-to-end automated tests using Playwright for the SauceD
   - First Name
   - Last Name
   - Zip Code
-- User clicks "Continue" and sees the checkout overview page
+- User clicks "Continue" and sees the checkout overview page with the selected product
 - User clicks "Finish"
 - Expected result:
   - Order is completed successfully
@@ -76,10 +79,11 @@ This project contains end-to-end automated tests using Playwright for the SauceD
 - Expected result:
   - Before sorting, "Sauce Labs Backpack" is shown first
   - After sorting, the cheapest product ("Sauce Labs Onesie") is shown first
+  - All product prices are displayed in ascending order
 
 ---
 
-## Additional Tests (already implemented)
+## Additional Tests
 
 - Wrong password shows "Username and password do not match" error
 - Missing password shows "Password is required" error
@@ -90,3 +94,51 @@ This project contains end-to-end automated tests using Playwright for the SauceD
 - A product can be added only once (button switches to "Remove")
 - Adding 3 products and removing 1 updates the cart badge from `3` to `2`
 - Cart badge stays after page refresh
+
+---
+
+## Project Structure
+
+- `pages/` — Page Object classes: `LoginPage`, `InventoryPage`, `CartPage`, `CheckoutPage`
+- `tests/` — final project specs: `login.spec.ts`, `cart.spec.ts`, `checkout.spec.ts`, `sorting.spec.ts`
+- `test-data/` — test data: `users.ts`, `products.ts`, `checkout.ts`
+- `playwright.config.ts` — configuration (base URL, `testIdAttribute: 'data-test'`, HTML reporter)
+
+Other files (`broken-tests.spec.ts`, `practice-locators.spec.ts`, `example.spec.ts`, `my-first.spec.ts`, `login-practice.spec.ts`, `test-data.ts`, `playground.ts`, `learning-notes.md`) are practice work from earlier weeks of the course and are not part of the final project.
+
+---
+
+## How to Run
+
+```bash
+npm install
+npx playwright install
+npx playwright test --project=chromium
+npx playwright show-report
+```
+
+To run only the final project tests (15 tests):
+
+```bash
+npx playwright test tests/login.spec.ts tests/cart.spec.ts tests/checkout.spec.ts tests/sorting.spec.ts --project=chromium
+```
+
+---
+
+## Notes
+
+- Page Objects contain locators and user actions; assertions stay in the tests
+- No hard waits (`waitForTimeout`) are used; tests rely on web-first assertions
+- Tests use semantic locators (`getByRole`, `getByTestId`, `getByPlaceholder`)
+- Test data is stored separately from test logic (`test-data/`)
+- Every assertion has a failure message
+- The checkout test uses `test.step` for a readable HTML report
+
+---
+
+## Known Limitations
+
+- Tests were run and verified on Chromium only.
+- The suite covers only the selected user journey with `standard_user`. Other SauceDemo users (for example `problem_user`, `performance_glitch_user`) are not covered.
+- It does not cover all possible edge cases.
+- SauceDemo is a public demo site. If it responds slowly, `page.goto` can hit the 30-second test timeout. Re-running the tests usually solves it.
