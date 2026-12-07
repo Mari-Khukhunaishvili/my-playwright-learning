@@ -1,5 +1,5 @@
 // SauceDemo test suite – final project (Track A)
-// Authenticated user flow (logged in). Login page tests are in login.spec.ts
+// Checkout and sorting tests. Login tests: login.spec.ts, cart tests: cart.spec.ts
 import { test, expect } from '@playwright/test';
 
 // Outer group: wraps all SauceDemo tests under one name.
@@ -23,140 +23,6 @@ test.describe('SauceDemo', () => {
         page,
         'Login in beforeEach should land on the inventory page'
       ).toHaveURL(/inventory/);
-    });
-
-    test('add product to cart shows badge 1', async ({ page }) => {
-
-      // Act: add product to cart
-      await page.getByTestId('add-to-cart-sauce-labs-backpack').click();
-
-      // Assert: cart badge shows 1
-      await expect(
-        page.getByTestId('shopping-cart-badge'),
-        'Cart badge should show 1 after adding a product to cart'
-      ).toHaveText('1');
-    });
-
-    test('remove product from cart hides badge', async ({ page }) => {
-      const cartBadge = page.getByTestId('shopping-cart-badge');
-
-      // Act 1: add product
-      await page.getByTestId('add-to-cart-sauce-labs-backpack').click();
-
-      // Assert: badge appears first (so the "disappears" check below is meaningful)
-      await expect(
-        cartBadge,
-        'Cart badge should show 1 before removing the product'
-      ).toHaveText('1');
-
-      // Act 2: remove product
-      await page.getByTestId('remove-sauce-labs-backpack').click();
-
-      // Assert: cart badge disappears
-      await expect(
-        cartBadge,
-        'Cart badge should disappear after removing product from cart'
-      ).not.toBeVisible();
-    });
-
-    test('rapid add remove cycles keep cart state consistent', async ({ page }) => {
-      const addButton = page.getByTestId('add-to-cart-sauce-labs-backpack');
-      const removeButton = page.getByTestId('remove-sauce-labs-backpack');
-
-      // Cycle 1
-      await addButton.click();
-      await removeButton.click();
-
-      // Cycle 2
-      await addButton.click();
-      await removeButton.click();
-
-      // Final add
-      await addButton.click();
-
-      await expect(
-        page.getByTestId('shopping-cart-badge'),
-        'Cart badge should show 1 after several add/remove cycles'
-      ).toHaveText('1');
-    });
-
-    test('product can be added only once (button switches to Remove)', async ({ page }) => {
-      // Observation: each product can be added to the cart only once.
-      // After clicking 'Add to cart', the button turns into 'Remove'; there is no quantity option.
-      const addButton = page.getByTestId('add-to-cart-sauce-labs-backpack');
-
-      await addButton.click();
-
-      await expect(
-        page.getByTestId('shopping-cart-badge'),
-        'Product should be added to the cart'
-      ).toHaveText('1');
-
-      await expect(
-        addButton,
-        'Add to cart button should disappear after adding the product'
-      ).not.toBeVisible();
-
-      await expect(
-        page.getByTestId('remove-sauce-labs-backpack'),
-        'Remove button should appear instead'
-      ).toBeVisible();
-    });
-
-    test('cart badge updates correctly when adding and removing multiple products', async ({ page }) => {
-      const cartBadge = page.getByTestId('shopping-cart-badge');
-
-      // Act: add 3 different products
-      await page.getByTestId('add-to-cart-sauce-labs-backpack').click();
-      await page.getByTestId('add-to-cart-sauce-labs-bike-light').click();
-      await page.getByTestId('add-to-cart-sauce-labs-bolt-t-shirt').click();
-
-      // Assert: badge shows 3
-      await expect(
-        cartBadge,
-        'Cart badge should show 3 items after adding 3 products to cart'
-      ).toHaveText('3');
-
-      // Act: remove 1 product
-      await page.getByTestId('remove-sauce-labs-bike-light').click();
-
-      // Assert: badge shows 2
-      await expect(
-        cartBadge,
-        'Cart badge should show 2 items after removing one product from cart'
-      ).toHaveText('2');
-    });
-
-    test('cart updates correctly when adding two products and removing one', async ({ page }) => {
-      const cartBadge = page.getByTestId('shopping-cart-badge');
-
-      // Act: add 2 different products
-      await page.getByTestId('add-to-cart-sauce-labs-backpack').click();
-      await page.getByTestId('add-to-cart-sauce-labs-bike-light').click();
-
-      // Assert: badge shows 2
-      await expect(
-        cartBadge,
-        'Cart badge should show 2 items after adding 2 products to cart'
-      ).toHaveText('2');
-
-      // Act: remove 1 product
-      await page.getByTestId('remove-sauce-labs-bike-light').click();
-
-      // Assert: badge shows 1
-      await expect(
-        cartBadge,
-        'Cart badge should show 1 item after removing one product from cart'
-      ).toHaveText('1');
-
-      // Act: open the cart page
-      await page.getByTestId('shopping-cart-link').click();
-
-      // Assert: cart lists only the remaining product
-      await expect(
-        page.getByTestId('inventory-item-name'),
-        'Cart should list only Backpack after removing Bike Light'
-      ).toHaveText(['Sauce Labs Backpack']);
     });
 
     test('user can complete checkout and see success message', async ({ page }) => {
@@ -206,28 +72,6 @@ test.describe('SauceDemo', () => {
         firstProductName,
         'Cheapest product should be first after sorting low to high'
       ).toHaveText('Sauce Labs Onesie');
-    });
-
-    test('cart persists after page refresh', async ({ page }) => {
-      const cartBadge = page.getByTestId('shopping-cart-badge');
-
-      // Act: add product to cart
-      await page.getByTestId('add-to-cart-sauce-labs-backpack').click();
-
-      // Assert: cart shows 1 item
-      await expect(
-        cartBadge,
-        'Cart badge should show 1 item after adding a product to cart'
-      ).toHaveText('1');
-
-      // Act: refresh page
-      await page.reload();
-
-      // Assert: cart still shows 1 item after refresh
-      await expect(
-        cartBadge,
-        'Cart should persist after page refresh'
-      ).toHaveText('1');
     });
   });
 });
