@@ -1,5 +1,5 @@
 // SauceDemo test suite – final project (Track A)
-// Checkout and sorting tests. Login tests: login.spec.ts, cart tests: cart.spec.ts
+// Sorting test (Ticket 4). Login: login.spec.ts, cart: cart.spec.ts, checkout: checkout.spec.ts
 import { test, expect } from '@playwright/test';
 
 // Outer group: wraps all SauceDemo tests under one name.
@@ -23,36 +23,6 @@ test.describe('SauceDemo', () => {
         page,
         'Login in beforeEach should land on the inventory page'
       ).toHaveURL(/inventory/);
-    });
-
-    test('user can complete checkout and see success message', async ({ page }) => {
-      // Act: add a product and open the cart
-      await page.getByTestId('add-to-cart-sauce-labs-backpack').click();
-      await page.getByTestId('shopping-cart-link').click();
-
-      // Act: start checkout
-      await page.getByRole('button', { name: 'Checkout' }).click();
-
-      // Act: fill in checkout information
-      await page.getByTestId('firstName').fill('Test');
-      await page.getByTestId('lastName').fill('User');
-      await page.getByTestId('postalCode').fill('12345');
-      await page.getByRole('button', { name: 'Continue' }).click();
-
-      // Assert: checkout overview page is shown
-      await expect(
-        page,
-        'Continue should open the checkout overview page'
-      ).toHaveURL(/checkout-step-two/);
-
-      // Act: finish the order
-      await page.getByRole('button', { name: 'Finish' }).click();
-
-      // Assert: success message is shown
-      await expect(
-        page.getByTestId('complete-header'),
-        'Success message should appear after finishing the order'
-      ).toHaveText('Thank you for your order!');
     });
 
     test('sorting price low to high puts cheapest product first', async ({ page }) => {
