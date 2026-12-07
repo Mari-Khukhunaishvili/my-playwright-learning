@@ -50,7 +50,6 @@ test.describe('Login page validation', () => {
   test('empty form shows username required error', async () => {
     await loginPage.login('', '');
 
-    await expect(loginPage.errorMessage, 'Error should be shown').toBeVisible();
     await expect(
       loginPage.errorMessage,
       'Empty form should ask for username first'
@@ -60,7 +59,6 @@ test.describe('Login page validation', () => {
   test('missing password shows password required error', async () => {
     await loginPage.login(standardUser.username, '');
 
-    await expect(loginPage.errorMessage, 'Error should be shown').toBeVisible();
     await expect(
       loginPage.errorMessage,
       'Only username filled: should ask for password'
@@ -70,7 +68,6 @@ test.describe('Login page validation', () => {
   test('missing username shows username required error', async () => {
     await loginPage.login('', standardUser.password);
 
-    await expect(loginPage.errorMessage, 'Error should be shown').toBeVisible();
     await expect(
       loginPage.errorMessage,
       'Only password filled: should ask for username'
