@@ -49,7 +49,7 @@ test.describe('Cart behavior', () => {
     ).not.toBeVisible();
   });
 
-  test('rapid add remove cycles keep cart state consistent', async () => {
+  test('rapid add/remove cycles keep cart state consistent', async () => {
     // Cycle 1
     await inventoryPage.addProductToCart(backpack);
     await inventoryPage.removeProductFromCart(backpack);
