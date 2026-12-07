@@ -24,7 +24,9 @@ test("error message on wrong password", async ({ page }) => {
   );
 });
 
-// Root cause: the expected error message text did not match the actual text displayed by the application.
+// Root cause: toHaveText() with a string checks the FULL element text. 
+// The test expected only part of it ("Username and password do not match"),
+// but the real text is "Epic sadface: Username and password do not match any user in this service".
 // Fix: updated the expected text to "Epic sadface: Username and password do not match any user in this service".
 // How I verified: ran npx playwright test tests/broken-tests.spec.ts --project=chromium and confirmed the test passes.
 
@@ -34,12 +36,13 @@ test("cart badge appears after adding product", async ({ page }) => {
   await page.getByPlaceholder("Password").fill("secret_sauce");
   await page.getByRole("button", { name: "Login" }).click();
 
-  await page.locator("[data-test=\"add-to-cart-sauce-labs-backpack\"]").click(); 
+  await page.locator("[data-test=\"add-to-cart-sauce-labs-backpack\"]").click();
 
   await expect(page.locator(".shopping_cart_badge")).toHaveText("1");
 });
 
-// Root cause: missing await before click() on the "add to cart" button, causing the action not to be properly awaited.
+// Root cause: click() had no await, so the test did not wait for the click to finish and went straight to the expect.
+// The result depended on timing: the test could pass or fail by luck (flaky).
 // Fix: added await before page.locator("[data-test=\"add-to-cart-sauce-labs-backpack\"]").click().
 // How I verified: ran npx playwright test tests/broken-tests.spec.ts --project=chromium and confirmed the test passes.
 
@@ -47,4 +50,4 @@ test("cart badge appears after adding product", async ({ page }) => {
 
 // to check all tests pass reliably:
 // npx playwright test tests/broken-tests.spec.ts --project=chromium --repeat-each=10
-// npx playwright test --repeat-each=5
+// npx playwright test --project=chromium --repeat-each=5
