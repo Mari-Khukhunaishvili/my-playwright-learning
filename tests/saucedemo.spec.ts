@@ -1,109 +1,11 @@
 // SauceDemo test suite – final project (Track A)
-// Two groups: login page tests (logged out) and authenticated user flow (logged in)
+// Authenticated user flow (logged in). Login page tests are in login.spec.ts
 import { test, expect } from '@playwright/test';
 
 // Outer group: wraps all SauceDemo tests under one name.
 // It has no beforeEach. Each inner group has its own setup.
 test.describe('SauceDemo', () => {
-
-  // -----------------------------
-  // LOGIN PAGE (NO AUTH)
-  // Tests start logged out: beforeEach only opens the login page
-  // -----------------------------
-  test.describe('Login page validation', () => {
-
-    test.beforeEach(async ({ page }) => {
-      await page.goto('/');
-    });
-
-    test('successful login redirects to inventory page', async ({ page }) => {
-
-      await page.getByTestId('username').fill('standard_user');
-      await page.getByTestId('password').fill('secret_sauce');
-
-      await page.getByRole('button', { name: 'Login' }).click();
-
-      await expect(
-        page,
-        'User should be redirected to inventory page after successful login'
-      ).toHaveURL(/inventory/);
-    });
-
-    test('invalid login shows error message', async ({ page }) => {
-
-      await page.getByTestId('username').fill('standard_user');
-      await page.getByTestId('password').fill('wrong_password');
-
-      await page.getByRole('button', { name: 'Login' }).click();
-
-      await expect(
-        page.getByTestId('error'),
-        'Error should explain that credentials are wrong'
-      ).toContainText('Username and password do not match');
-
-      await expect(
-        page,
-        'User should stay on the login page after a failed login'
-      ).not.toHaveURL(/inventory/);
-    });
-
-
-    test('locked user shows locked out error message', async ({ page }) => {
-
-      await page.getByTestId('username').fill('locked_out_user');
-
-      await page.getByTestId('password').fill('secret_sauce');
-
-      await page.getByRole('button', { name: 'Login' }).click();
-
-      await expect(
-        page.getByTestId('error'),
-        'Locked out user should see the correct error message'
-      ).toHaveText(
-        'Epic sadface: Sorry, this user has been locked out.'
-      );
-      await expect(
-        page,
-        'Locked out user should stay on the login page'
-      ).not.toHaveURL(/inventory/);
-    });
-
-    test('empty form shows username required error', async ({ page }) => {
-      await page.getByRole('button', { name: 'Login' }).click();
-
-      const error = page.getByTestId('error');
-      await expect(error, 'Error should be shown').toBeVisible();
-      await expect(
-        error,
-        'Empty form should ask for username first'
-      ).toContainText('Username is required');
-    });
-
-    test('missing password shows password required error', async ({ page }) => {
-      await page.getByTestId('username').fill('standard_user');
-      await page.getByRole('button', { name: 'Login' }).click();
-
-      const error = page.getByTestId('error');
-      await expect(error, 'Error should be shown').toBeVisible();
-      await expect(
-        error,
-        'Only username filled: should ask for password'
-      ).toContainText('Password is required');
-    });
-
-    test('missing username shows username required error', async ({ page }) => {
-      await page.getByTestId('password').fill('secret_sauce');
-      await page.getByRole('button', { name: 'Login' }).click();
-
-      const error = page.getByTestId('error');
-      await expect(error, 'Error should be shown').toBeVisible();
-      await expect(
-        error,
-        'Only password filled: should ask for username'
-      ).toContainText('Username is required');
-    });
-  });
-
+  
   // -----------------------------
   // AUTHENTICATED USER FLOW
   // Tests start logged in: beforeEach opens the page and logs in
